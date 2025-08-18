@@ -78,9 +78,9 @@ RFID 标签有多个区域的数据，可以通过先调用 [setInventoryMode](h
 所有 [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) 参数，都应符合以下规则：
 
 **过滤规则**：按 EPC、TID、USER 区域的数据内容来过滤标签。  
-比如，需要过滤 epc 数据以 `1111` 为开头的标签(==1111==222233334444)，则 [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) 各参数应为：
+比如，需要过滤 epc 数据以 `1111` 为开头的标签(**1111**222233334444)，则 [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) 各参数应为：
 
-```json
+```
 {
     "enable": true,
     "bank": RfidBank.epc,   // 指定过滤 EPC 区域
@@ -90,9 +90,9 @@ RFID 标签有多个区域的数据，可以通过先调用 [setInventoryMode](h
 }
 ```
 
-再比如，需要过滤 user 数据 16-48 bit 的数据为 `22223333` 的 RFID 标签(1111==22223333==4444)，则 [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) 各参数应为：
+再比如，需要过滤 user 数据 16-48 bit 的数据为 `22223333` 的 RFID 标签(1111**22223333**4444)，则 [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) 各参数应为：
 
-```json
+```
 {
     "enable": true,
     "bank": RfidBank.user,  // 指定过滤 EPC 区域
@@ -104,9 +104,9 @@ RFID 标签有多个区域的数据，可以通过先调用 [setInventoryMode](h
 
 若不需要设置了过滤，需要取消过滤，则 [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) 各参数应为：
 
-```json
+```
 {
-    "enable": true  // 其他参数可以忽略
+    "enable": true      // 其他参数可以忽略
 }
 ```
 

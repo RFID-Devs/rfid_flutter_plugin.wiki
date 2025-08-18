@@ -77,34 +77,34 @@ Set filters via [setFilter](https://pub.dev/documentation/rfid_flutter_core/late
 All [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) parameters should follow these rules:
 
 **Filtering Rule**: Filter tags based on the data content in the EPC, TID, or USER areas.  
-For example, to filter tags with EPC data starting with `1111` (==1111==222233334444), the [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) parameters should be:
+For example, to filter tags with EPC data starting with `1111` (**1111**222233334444), the [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) parameters should be:
 
-```json
+```
 {
     "enable": true,
-    "bank": RfidBank.epc,   // Specify filtering the EPC area
-    "offset": 32,           // The first 32 bits are control data; the actual EPC user data starts after 32 bits
-    "length": 16,           // "1111" corresponds to 16 bits
-    "data": "1111"          // The specific filtering data content
+    "bank": RfidBank.epc,
+    "offset": 32,
+    "length": 16,
+    "data": "1111"
 }
 ```
 
-Filter tags with USER data "22223333" at bits 16-48 (1111==22223333==4444)
-```json
+Filter tags with USER data "22223333" at bits 16-48 (1111**22223333**4444)
+```
 {
     "enable": true,
-    "bank": RfidBank.user,  // Specify filtering the USER area
-    "offset": 16,           // Start from bit 16
-    "length": 32,           // "22223333" corresponds to 32 bits
-    "data": "22223333"      // The specific filtering data content
+    "bank": RfidBank.user,
+    "offset": 16,
+    "length": 32,
+    "data": "22223333" 
 }
 ```
 
 If filtering is no longer needed, to Disable filtering
 
-```json
+```
 {
-    "enable": true  // Other parameters can be ignored
+    "enable": true
 }
 ```
 
