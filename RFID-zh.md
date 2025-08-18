@@ -1,4 +1,4 @@
-本页面对插件的 RFID 相关功能作一些简单介绍
+本页面对插件的 RFID 相关功能做一些简单介绍
 
 
 ## RFID 标签数据结构
@@ -42,7 +42,15 @@ block-beta
    - `pc` : `epc` 标签长度控制字
    - `epc` : 具体的 epc 用户数据。
   
-   盘点时读取到 epc 数据长度取决于 `pc` 的值
+   盘点时读取到 `epc` 数据长度取决于 `pc` 的***高 5 位值***，`epc`长度转为为`pc`值示例：
+   > `epc` 长度为 6 个字 (96 bit)：
+   > ***6*** 字 = ***0011 0***000 0000 0000 = 0x3000
+   > 
+   > `epc` 长度为 9 个字 (144 bit)：
+   > ***9*** 字 = ***0100 1***000 0000 0000 = 0x4800
+   > 
+   > `epc` 长度为 15 个字 (240 bit)：
+   > ***15*** 字 = ***0111 1***000 0000 0000 = 0x7800
 
 3. [TID](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidBank.html#tid) 区域均为 `tid` 数据。一般来说，tid 长度为 96 bit, 是唯一且无法修改的
 
@@ -56,14 +64,17 @@ block-beta
 
 ## 初始化和释放 RFID 模块
 
-对 RFID 标签进行盘点、读写数据等操作都依赖于硬件设备 `RFID 模块`。  
-因此使用 RFID 相关功能前，需要先调用 [init](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/init.html) 方法来连接 RFID 模块，并进行一些必要的初始化工作。  
+对 RFID 标签进行盘点、读写数据等操作都依赖于硬件设备 `RFID 模块`。
+
+因此使用 RFID 相关功能前，需要先调用 [init](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/init.html) 方法来连接 RFID 模块，并进行一些必要的初始化工作。
+
 不再需要使用 RFID 相关功能后，需要调用 [free](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/free.html) 方法释放资源，并断开与 RFID 模块的连接，以节省电量消耗。  
 
 
 ## 盘点 RFID 标签
 
-盘点 RFID 标签是一种快速读取大量 RFID 标签数据的功能，插件中可以通过调用 [startInventory](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/startInventory.html) 方法开启盘点功能。  
+盘点 RFID 标签是一种快速读取大量 RFID 标签数据的功能，插件中可以通过调用 [startInventory](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/startInventory.html) 方法开启盘点功能。
+
 盘点过程中，除了少数命令，如停止盘点 [stopInventory](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/stopInventory.html)，模块不会处理其他命令请求，因此盘点过程中请勿向模块发送其他命令。
 
 盘点到的标签数据 [RfidTagInfo](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidTagInfo-class.html) 通过 [rfidTagStream](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/rfidTagStream.html) 信息流返回。因此开始盘点前，请先设置好该信息流回调。
@@ -78,19 +89,19 @@ RFID 标签有多个区域的数据，可以通过先调用 [setInventoryMode](h
 所有 [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) 参数，都应符合以下规则：
 
 **过滤规则**：按 EPC、TID、USER 区域的数据内容来过滤标签。  
-比如，需要过滤 epc 数据以 `1111` 为开头的标签(**1111**222233334444)，则 [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) 各参数应为：
+比如，需要过滤 epc 数据以 `1111` 为开头的标签(`1111`222233334444)，则 [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) 各参数应为：
 
 ```
 {
     "enable": true,
     "bank": RfidBank.epc,   // 指定过滤 EPC 区域
-    "offset": 32,           // 前 32 bit 为控制位数据，32 bit 之后的才是具体的 epc 用户数据
+    "offset": 32,           // 前 32 bit 为控制位数据，从 32 bit 开始
     "length": 16,           // "1111" 对应的长度为 16 bit
     "data": "1111"          // 具体的过滤数据内容
 }
 ```
 
-再比如，需要过滤 user 数据 16-48 bit 的数据为 `22223333` 的 RFID 标签(1111**22223333**4444)，则 [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) 各参数应为：
+再比如，需要过滤 user 数据 16-48 bit 的数据为 `22223333` 的 RFID 标签(1111`22223333`4444)，则 [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) 各参数应为：
 
 ```
 {
@@ -106,7 +117,7 @@ RFID 标签有多个区域的数据，可以通过先调用 [setInventoryMode](h
 
 ```
 {
-    "enable": true      // 其他参数可以忽略
+    "enable": false      // 其他参数可以忽略
 }
 ```
 
@@ -117,16 +128,16 @@ RFID 标签有多个区域的数据，可以通过先调用 [setInventoryMode](h
 [readData](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/readData.html) 命令的应用场景是 读取一次任意区域的数据，比如 EPC 区域的控制位 `pc` 数据，盘点标签命令无法实现  
 [startInventory](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/startInventory.html) 命令的应用场景是 快速读取大量标签数据。
 
-[writeData](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/writeData.html) 命令可以对修改 RFID 标签指定区域的数据。  
-需要注意，[writeData](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/writeData.html) 命令修改标签数据需要密码，若标签未被锁定，则使用默认密码(`00000000`)即可；若标签已被锁定，则写入命令要求输入 RESERVED 区域的 access 密码。
+[writeData](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/writeData.html) 命令可以对修改指定 RFID 标签区域的数据。  
+需要注意，如果写入的标签区域已被锁定，[writeData](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/writeData.html) 命令修改时需要 `access` 密码(不能用默认密码`00000000`)
 
 
 ## 锁定和解锁标签
 
 [lockTag](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/lockTag.html) 命令可以锁定和解锁指定的 RFID 标签区域。  
-被锁定的标签区域，将不能被随意更改（将要求输入正确的`access`密码），可起到保护标签数据被篡改的作用
+被锁定的标签区域，将不能被随意更改，可起到保护标签数据被篡改的作用
 
-[lockTag](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/lockTag.html) 命令要求输入 RESERVED 区域的 access 密码，并且要求 access 不能为默认密码 `00000000`
+[lockTag](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/lockTag.html) 命令要求输入 RESERVED 区域的 `access` 密码，并且要求 access 不能为默认密码 `00000000`
 
 
 ## 销毁标签
@@ -145,15 +156,13 @@ RFID 标签有多个区域的数据，可以通过先调用 [setInventoryMode](h
 功率越高，读写距离越远，但可能干扰其他设备或违反法规上限  
 低功率适合近距离精准读取
 
-可通过 [setPower](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/setPower.html) 和 [getPower](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/getPower.html) 设置和获取功率参数
+**接口**：[setPower](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/setPower.html), [getPower](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/getPower.html)
 
 ### 频率
 
 读写器工作时使用的无线电波频段（单位：MHz）
 
-频段可选参数：
-
-| 参数取值 |       插件的枚举参数        |     频率范围 (MHz)     | 地区/标准  |
+| 参数取值 |        插件枚举参数         |     频率范围 (MHz)     | 地区/标准  |
 | :------: | :-------------------------: | :--------------------: | :--------: |
 |   0x01   |   `RfidFrequency.china1`    |       840 ~ 845        |  中国标准  |
 |   0x02   |   `RfidFrequency.china2`    |       920 ~ 925        |  中国标准  |
@@ -177,21 +186,19 @@ RFID 标签有多个区域的数据，可以通过先调用 [setInventoryMode](h
 
 不同地区法规限制不同频率范围，需匹配当地无线电规范
 
-可通过 [setFrequency](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/setFrequency.html) 和 [getFrequency](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/getFrequency.html) 设置和获取频率参数
+**接口**：[setFrequency](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/setFrequency.html), [getFrequency](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/getFrequency.html)
 
 ### 盘点模式
 
 盘点模式参数 [RfidInventoryMode](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInventoryMode-class.html) 用于指定盘点标签时读取的 RFID 标签数据区域
 
-可通过 [setInventoryMode](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/setInventoryMode.html) 和 [getInventoryMode](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/getInventoryMode.html) 设置和获取盘点模式参数
+**接口**：[setInventoryMode](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/setInventoryMode.html), [getInventoryMode](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/getInventoryMode.html)
 
 ### RF链路
 
 读写器与标签之间的通信协议参数组合，影响通信速率和稳定性
 
-可选参数
-
-| 参数取值 |          插件的枚举参数          |       组合描述        |
+| 参数取值 |           插件枚举参数           |       组合描述        |
 | :------: | :------------------------------: | :-------------------: |
 |   0x00   | `RfidRfLink.prAskMiller8_160KHz` | PR_ASK/Miller8/160KHz |
 |   0x01   | `RfidRfLink.prAskMiller4_250KHz` | PR_ASK/Miller4/250KHz |
@@ -205,6 +212,8 @@ RFID 标签有多个区域的数据，可以通过先调用 [setInventoryMode](h
 |   0x0D   | `RfidRfLink.gen2xMiller4_640KHz` | Gen2X/Miller4/640KHz  |
 |   0x0E   | `RfidRfLink.gen2xMiller2_320KHz` | Gen2X/Miller2/320KHz  |
 |   0x0F   | `RfidRfLink.gen2xMiller2_640KHz` | Gen2X/Miller2/640KHz  |
+
+**接口**: [setRfLink](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/setRfLink.html), [getRfLink](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/getRfLink.html).
 
 
 ### 其他参数

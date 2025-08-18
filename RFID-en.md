@@ -42,7 +42,16 @@ block-beta
    - `pc`: `epc` length control word
    - `epc`: Actual EPC user data
    
-   The length of `epc` data read during inventory depends on the `pc` value.
+   The length of the `epc` data read during inventory is determined by **the upper 5 bits of the `pc` value**.  
+   Examples of `epc` length to `pc` value conversion:  
+   > For an `epc` length of 6 words (96 bits)：
+   > ***6*** word = ***0011 0***000 0000 0000 = 0x3000
+   > 
+   > For an `epc` length of 9 words (144 bits)：
+   > ***9*** word = ***0100 1***000 0000 0000 = 0x4800
+   > 
+   > For an `epc` length of 15 words (240 bits)：
+   > ***15*** word = ***0111 1***000 0000 0000 = 0x7800
 
 3. **[TID](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidBank.html#tid)**  
    Contains only `tid` data. Typically 96 bits, unique and unmodifiable.
@@ -56,8 +65,10 @@ In the plugin, [RfidBank](https://pub.dev/documentation/rfid_flutter_core/latest
 
 ## Initializing and Releasing the RFID Module
 
-Operations such as inventory, reading, and writing data to RFID tags rely on the hardware device `RFID module`.  
-Therefore, before using RFID-related features, you need to call the [init](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/init.html) method to connect to the RFID module and perform some necessary initialization work.  
+Operations such as inventory, reading, and writing data to RFID tags rely on the hardware device `RFID module`.
+
+Therefore, before using RFID-related features, you need to call the [init](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/init.html) method to connect to the RFID module and perform some necessary initialization work.
+
 When RFID-related features are no longer needed, call the [free](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidInterface/free.html) method to release resources and disconnect from the RFID module to save power.
 
 ## RFID Tag Inventory
@@ -77,26 +88,26 @@ Set filters via [setFilter](https://pub.dev/documentation/rfid_flutter_core/late
 All [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) parameters should follow these rules:
 
 **Filtering Rule**: Filter tags based on the data content in the EPC, TID, or USER areas.  
-For example, to filter tags with EPC data starting with `1111` (**1111**222233334444), the [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) parameters should be:
+For example, to filter tags with EPC data starting with `1111` (`1111`222233334444), the [RfidFilter](https://pub.dev/documentation/rfid_flutter_core/latest/rfid_flutter_core/RfidFilter-class.html) parameters should be:
 
 ```
 {
     "enable": true,
-    "bank": RfidBank.epc,
-    "offset": 32,
-    "length": 16,
-    "data": "1111"
+    "bank": RfidBank.epc,   // Specifies the EPC memory bank for filtering
+    "offset": 32,           // First 32 bits are control bits, start filtering from bit 32
+    "length": 16,           // "1111" corresponds to a 16-bit length
+    "data": "1111"          // Actual filter data content
 }
 ```
 
-Filter tags with USER data "22223333" at bits 16-48 (1111**22223333**4444)
+Filter tags with USER data "22223333" at bits 16-48 (1111`22223333`4444)
 ```
 {
     "enable": true,
-    "bank": RfidBank.user,
-    "offset": 16,
-    "length": 32,
-    "data": "22223333" 
+    "bank": RfidBank.user,  // Specifies the USER memory bank for filtering
+    "offset": 16,           // Start filtering from bit 16
+    "length": 32,           // "22223333" corresponds to a 32-bit length
+    "data": "22223333"      // Actual filter data content
 }
 ```
 
@@ -104,7 +115,7 @@ If filtering is no longer needed, to Disable filtering
 
 ```
 {
-    "enable": true
+    "enable": false  // Other parameters can be ignored
 }
 ```
 
