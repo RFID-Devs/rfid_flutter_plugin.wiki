@@ -164,7 +164,7 @@ Available frequency band options:
 | 0x04  | `RfidFrequency.etsi_lower`  |       865 ~ 868        |   ETSI_LOWER    |
 | 0x08  |     `RfidFrequency.usa`     |       902 ~ 928        |  USA Standard   |
 | 0x16  |    `RfidFrequency.korea`    |       917 ~ 923        |      Korea      |
-| 0x32  |    `RfidFrequency.japan`    |       952 ~ 953        |      Japan      |
+| 0x32  |    `RfidFrequency.japan`    |      916.8~920.8       |      Japan      |
 | 0x33  | `RfidFrequency.southAfrica` |       915 ~ 919        |  South Africa   |
 | 0x34  |   `RfidFrequency.taiwan`    |       920 ~ 928        |     Taiwan      |
 | 0x35  |   `RfidFrequency.vietnam`   |       918 ~ 923        |     Vietnam     |

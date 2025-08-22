@@ -169,7 +169,7 @@ RFID 标签有多个区域的数据，可以通过先调用 [setInventoryMode](h
 |   0x04   | `RfidFrequency.etsi_lower`  |       865 ~ 868        | ETSI_LOWER |
 |   0x08   |     `RfidFrequency.usa`     |       902 ~ 928        |  美国标准  |
 |   0x16   |    `RfidFrequency.korea`    |       917 ~ 923        |    韩国    |
-|   0x32   |    `RfidFrequency.japan`    |       952 ~ 953        |    日本    |
+|   0x32   |    `RfidFrequency.japan`    |      916.8~920.8       |    日本    |
 |   0x33   | `RfidFrequency.southAfrica` |       915 ~ 919        |    南非    |
 |   0x34   |   `RfidFrequency.taiwan`    |       920 ~ 928        |    台湾    |
 |   0x35   |   `RfidFrequency.vietnam`   |       918 ~ 923        |    越南    |
